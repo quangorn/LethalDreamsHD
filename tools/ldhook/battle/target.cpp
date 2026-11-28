@@ -462,12 +462,19 @@ volatile LONG g_site6_code1 = 0;
 volatile LONG g_site6_code3 = 0;
 volatile LONG g_site6_code4 = 0;
 
-/* LDHOOK_E0_NEAR=1 — короткий путь filter==1: узел якоря уже в map1
- * (ключ map1 = указатель pos-блока) → возврат без обхода карты.
- * Счётчики: hits — коротких возвратов, miss — якоря в map1 не было. */
+/* LDHOOK_E0_NEAR=1 — короткий путь filter==1: ключ map1 = указатель pos-записи
+ * (замер 29.11: в дереве есть узел с ключом == cmp), поэтому узел якоря находится
+ * одним проходом дерева дешевле, чем цикл «скан + поиск пути» на итерацию.
+ * Счётчики: hits — коротких возвратов; miss — узла с ключом якоря нет;
+ * pos — ключ равен, pos не совпал; nodes — суммарно обошедено узлов.
+ * Первые 6 промахов — строка в лог. */
 #define E0_NEAR_ENV "LDHOOK_E0_NEAR"
+#define E0_NEAR_DIAG_MAX 6
+#define E0_NEAR_SCAN_MAX 2048      /* потолок прохода дерева за вызов */
 volatile LONG g_e0_near_hits = 0;
 volatile LONG g_e0_near_miss = 0;
+volatile LONG g_e0_near_pos = 0;
+volatile LONGLONG g_e0_near_nodes = 0;
 
 int e0_near_on(void)
 {
@@ -580,13 +587,14 @@ static void e0cap_emit(const char *why)
 {
     ld_info("E0CAP %s maxiter=%ld maxus=%ld calls=%ld capped_it=%ld capped_us=%ld "
             "capped_iters=%ld max_capped_iters=%ld max_capped_us=%I64d us_checks=%ld "
-            "code1=%ld code3=%ld code4=%ld near=%ld near_miss=%ld tick=%ld",
+            "code1=%ld code3=%ld code4=%ld near=%ld near_miss=%ld near_pos=%ld near_nodes=%I64d tick=%ld",
             why, s6_maxiter_get(), s6_maxus_get(), (long)g_site6_calls,
             (long)g_e0cap_hits, (long)g_e0cap_us_hits,
             (long)g_e0cap_iters, (long)g_e0cap_max_iter,
             (LONGLONG)g_e0cap_us_max, (long)g_e0cap_us_checks,
             (long)g_site6_code1, (long)g_site6_code3, (long)g_site6_code4,
-            (long)g_e0_near_hits, (long)g_e0_near_miss,
+            (long)g_e0_near_hits, (long)g_e0_near_miss, (long)g_e0_near_pos,
+            (LONGLONG)g_e0_near_nodes,
             battle_trace_tick_count());
 }
 
@@ -2734,21 +2742,44 @@ void *__cdecl s6_target_search(void *this_, void *arg0, void *arg1,
     if (e0_near_on() && filter == 1 && cmp_val != 0) {
         BattleAI *self = (BattleAI *)this_;
         int key = (int)(INT_PTR)cmp_val;
-        int found = 0;
-        TreeNode *res = native::lower_bound_slots(&self->map1, &found, &key);
+        TreeNode *hd = self->cand_head;
+        TreeNode *w = (hd != NULL) ? hd->left : NULL;
+        LONG n = 0;
 
-        if (res != NULL && (int)(INT_PTR)found != (int)(INT_PTR)self->cand_head) {
-            void *val = ((TreeNode *)(INT_PTR)found)->value;
+        while (w != NULL && w != hd && n < E0_NEAR_SCAN_MAX) {
+            int k = -1;
+            void *val = NULL;
 
-            if (val != NULL && (int)(INT_PTR)((LDObject *)val)->pos == key) {
-                if (out_code != NULL) {
-                    *out_code = 1;
-                }
-                InterlockedIncrement(&g_e0_near_hits);
-                return val;
+            __try {
+                k = w->key;
+                val = w->value;
+            } __except (native::av_filter()) {
+                k = -1;
+                val = NULL;
             }
+            if (k == key) {
+                if (val != NULL && (int)(INT_PTR)((LDObject *)val)->pos == key) {
+                    if (out_code != NULL) {
+                        *out_code = 1;
+                    }
+                    InterlockedIncrement(&g_e0_near_hits);
+                    return val;
+                }
+                if (InterlockedIncrement(&g_e0_near_pos) <= E0_NEAR_DIAG_MAX) {
+                    ld_info("E0NEAR pos-mismatch cmp=%p nodekey=%d pos=%p size=%d",
+                            cmp_val, k,
+                            (val != NULL) ? ((LDObject *)val)->pos : NULL,
+                            self->reserved_70);
+                }
+            }
+            n++;
+            w = s6_tree_next(w);
         }
-        InterlockedIncrement(&g_e0_near_miss);
+        InterlockedAdd64(&g_e0_near_nodes, (LONGLONG)n);
+        if (InterlockedIncrement(&g_e0_near_miss) <= E0_NEAR_DIAG_MAX) {
+            ld_info("E0NEAR absent cmp=%p size=%d scanned=%ld",
+                    cmp_val, self->reserved_70, n);
+        }
     }
 
     /* Faithful-цикл оригинала (while(cur), без ограничения итераций): на каждом
