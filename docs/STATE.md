@@ -19,9 +19,11 @@
   манифесте как `drift_known_md5`: `--quick` и `--full` rc 0 (KNOWN). Артефакты прогонов
   `ldhook.pyd` (артефакт `build/ldhook/ldhook.pyd`, md5 не фиксируется), `ldhook_marker.txt`,
   `hdlog.txt*`, `ldhook.cfg` — в allowlist'е `dev_artifacts`. Грабли: `docs/PITFALLS.md`.
-- `ldhook.cfg` в установке — профиль рычагов тестовой сборки (28.11.2026:
-  `LDHOOK_OCC_SHARED=3`, `LDHOOK_OCC_PEN=3`, `LDHOOK_MELEE_MUL=1.5`); ставится/снимается
+- `ldhook.cfg` в установке — профиль рычагов тестовой сборки (29.11.2026: OCC 3/3, MELEE_MUL 1.5,
+  E0_NEAR=1, E0_MAXUS=3000, наблюдение MOB_OCC/BATTLE_TRACE); ставится/снимается
   `tools/ldhook/patch_ui.py --install/--restore` из `tools/ldhook/ldhook.cfg`, env приоритетнее файла.
+- Диагностика агро включается пустым файлом `aggro.flag` в корне игры: `ld_aggro.log` — причины
+  отказа от мили (`melee blocked by move_order`) и фильтр агро с дистанциями; снять = удалить файл.
 - Реестр:
   `HKCU\SOFTWARE\Microsoft\Windows NT\CurrentVersion\App Compat Flags\LETHALDREAMS.EXE` =
   строковый `~ HIGHDPIAWARE` (флаг совместимости, отключает системное масштабирование exe).
