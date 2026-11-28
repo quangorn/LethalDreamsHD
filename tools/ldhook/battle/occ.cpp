@@ -66,11 +66,11 @@ static long     g_shared_tick = 0;   /* последний увиденный т
 static volatile LONG g_occ_queries = 0;  /* обращений cb40 к реестру */
 static volatile LONG g_occ_hits = 0;     /* из них клетка занята чужим юнитом */
 
-/* env-флаг: непустое числовое значение != 0 либо ведущий `t`/`T`
- * (atoi("true") == 0). */
+/* флаг ключа: env или `ldhook.cfg`; непустое числовое значение != 0 либо
+ * ведущий `t`/`T` (atoi("true") == 0). */
 static int occ_env_flag(const char *name)
 {
-    const char *s = getenv(name);
+    const char *s = ld_cfg_get(name);
 
     if (s == NULL || *s == '\0') {
         return 0;
@@ -96,7 +96,7 @@ void mob_occ_init(void)
     g_cells_dirty = 0;
 
     if (occ_env_flag(MOB_OCC_ENV)) {
-        s = getenv(MOB_OCC_EVERY_ENV);
+        s = ld_cfg_get(MOB_OCC_EVERY_ENV);
         if (s != NULL && *s != '\0') {
             k = strtol(s, NULL, 10);
             g_every = (k > 0) ? k : 1;   /* K <= 0 эквивалентно 1 */
@@ -108,7 +108,7 @@ void mob_occ_init(void)
 
     /* Реестр общей занятости независим от OCC-строки: H1 ставится и при
      * выключенном LDHOOK_MOB_OCC (см. install_trace_sites). */
-    s = getenv(MOB_OCC_SHARED_ENV);
+    s = ld_cfg_get(MOB_OCC_SHARED_ENV);
     if (s != NULL && *s != '\0') {
         long m = strtol(s, NULL, 10);
         if (*s == 't' || *s == 'T') {
@@ -116,7 +116,7 @@ void mob_occ_init(void)
         }
         if (m == 1 || m == 2 || m == 3) {
             g_shared_on = (int)m;
-            s = getenv(MOB_OCC_PEN_ENV);
+            s = ld_cfg_get(MOB_OCC_PEN_ENV);
             if (s != NULL && *s != '\0') {
                 g_shared_pen = (float)atof(s);
             }

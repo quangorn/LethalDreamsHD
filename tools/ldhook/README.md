@@ -78,6 +78,8 @@ Python-патчи (`hd_scale.py`, `tex_hook_*.py`), поэтому `probe_exitco
 | `LDHOOK_MOB_OCC=1` | наблюдатель занятости клеток мобами (`battle/occ.cpp`): строка `OCC tick unit cx cy cz px py pz t0 t1 t2 s1 s2 code` на выборку тика юнита (K задаёт `LDHOOK_MOB_OCC_EVERY`, дефолт 10); `cx,cy` — клетка pos-тройки game_ctx (`unit+0x138 → +0xc`); дефолт выкл, ни чтений, ни строк. Разбор — `tools/probes/occ_analyze.py` |
 | `LDHOOK_OCC_SHARED=1\|2\|3` | эксперимент общей занятости (`battle/occ.cpp`, `battle/path.cpp`; без `LDHOOK_MOB_OCC`): реестр 128 юнитов обновляется на H1 из game_ctx-клетки, хэш клеток даёт O(1)-lookup; радиальный скан `cb40` на клетку других юнитов — режим 1 пропускает её, режим 2 штрафует фиксированно, режим 3 — штраф × число чужих (клетка допускает нескольких, свободная дешевле); дефолт выкл, ветвь скана дословно прежняя |
 | `LDHOOK_OCC_PEN=<float>` | величина штрафа режимов 2/3 (метрика клетки с чужими юнитами), дефолт 10.0 |
+| `LDHOOK_MELEE_MUL=<f>` | detour `SetAttackRanges` (0x4477b0): оба поля `unit+0xfc/+0x100` (квадраты дистанций) умножаются на `f`, радиус растёт в `f` раз; дефолт — ключа нет, хук не ставится |
+| `ldhook.cfg` | файл профиля рядом с `.pyd` (`KEY=VALUE`, `#` — комментарий): те же ключи без env; приоритет env > файл > дефолт. Ставит/снимает `patch_ui.py --install/--restore` из `tools/ldhook/ldhook.cfg` |
 
 `ldhook.set_level(n)` из игрового скрипта перекрывает env на лету (возвращает
 прежний уровень); `ldhook.log(msg)` — строка info из Python; `ldhook.stats()`

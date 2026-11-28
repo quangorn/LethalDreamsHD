@@ -637,10 +637,119 @@ static void install_site4_melee(void)
     ld_info("install_site4_melee: site 0x%08x -> melee_hook (E9 rel32)", (unsigned)site);
 }
 
+/* ------------------------------------------------------------------ */
+/* ldhook.cfg: тестовый профиль рычагов без env.                       */
+/* Формат — строки `KEY=VALUE`, `#`/`;` — комментарий. Файл ищется рядом */
+/* с .pyd (он лежит в каталоге игры). Приоритет: env > файл > дефолт.   */
+/* ------------------------------------------------------------------ */
+
+#define LD_CFG_MAX 24
+
+static char g_cfg_key[LD_CFG_MAX][40];
+static char g_cfg_val[LD_CFG_MAX][64];
+static int  g_cfg_n = 0;
+static int  g_cfg_loaded = 0;
+
+void ld_cfg_load(void)
+{
+    char path[MAX_PATH];
+    char line[160];
+    HMODULE self = NULL;
+    DWORD n;
+    FILE *fh;
+
+    if (g_cfg_loaded) {
+        return;
+    }
+    g_cfg_loaded = 1;
+    g_cfg_n = 0;
+    if (!GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS |
+                            GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                            (LPCSTR)(const void *)&ld_cfg_load, &self)) {
+        return;
+    }
+    n = GetModuleFileNameA(self, path, sizeof(path));
+    if (n == 0 || n >= sizeof(path)) {
+        return;
+    }
+    {
+        char *slash = strrchr(path, '\\');
+        if (slash == NULL) {
+            return;
+        }
+        *(slash + 1) = '\0';
+    }
+    strncat(path, "ldhook.cfg", sizeof(path) - strlen(path) - 1);
+    fh = fopen(path, "r");
+    if (fh == NULL) {
+        return;                      /* файла нет — только env и дефолты */
+    }
+    while (fgets(line, sizeof(line), fh) != NULL && g_cfg_n < LD_CFG_MAX) {
+        char *s = line;
+        char *eq;
+        char *end;
+
+        while (*s == ' ' || *s == '\t') {
+            s++;
+        }
+        if (*s == '#' || *s == ';' || *s == '\0' || *s == '\r' || *s == '\n') {
+            continue;
+        }
+        eq = strchr(s, '=');
+        if (eq == NULL) {
+            continue;
+        }
+        *eq = '\0';
+        end = eq + 1;
+        while (*end == ' ' || *end == '\t') {
+            end++;
+        }
+        {
+            char *tail = s + strlen(s);
+            while (tail > s && (tail[-1] == ' ' || tail[-1] == '\t')) {
+                *--tail = '\0';
+            }
+        }
+        {
+            char *tail = end + strlen(end);
+            while (tail > end && (tail[-1] == '\r' || tail[-1] == '\n' ||
+                                  tail[-1] == ' ' || tail[-1] == '\t')) {
+                *--tail = '\0';
+            }
+        }
+        if (*s == '\0' || *end == '\0') {
+            continue;
+        }
+        _snprintf(g_cfg_key[g_cfg_n], sizeof(g_cfg_key[0]), "%s", s);
+        _snprintf(g_cfg_val[g_cfg_n], sizeof(g_cfg_val[0]), "%s", end);
+        g_cfg_n++;
+    }
+    fclose(fh);
+    ld_info("ldhook.cfg: %d keys from %s", g_cfg_n, path);
+}
+
+const char *ld_cfg_get(const char *name)
+{
+    const char *env = getenv(name);
+    int i;
+
+    if (env != NULL && *env != '\0') {
+        return env;                  /* env приоритетнее файла */
+    }
+    if (!g_cfg_loaded) {
+        ld_cfg_load();
+    }
+    for (i = 0; i < g_cfg_n; i++) {
+        if (strcmp(g_cfg_key[i], name) == 0) {
+            return g_cfg_val[i];
+        }
+    }
+    return NULL;
+}
+
 /* E9 rel32 от site до трамплина должен влезать в знаковый диапазон
  * (общая проверка для всех сайтов: site5/site6 и trace-наблюдатели). */
-int rel32_fits(void *site, void *dest)
-{
+int rel32_fits(void *site, void *dest){
     ptrdiff_t d = (unsigned char *)dest - (unsigned char *)site;
     return d > -0x7fff0000 && d < 0x7fff0000;
 }

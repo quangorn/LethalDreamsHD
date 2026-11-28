@@ -100,6 +100,12 @@ int rel32_fits(void *site, void *dest);
 /* Безопасная запись E9 rel32 по адресу target (total = длина патча). */
 int write_jmp(void *target, void *dest, int total);
 
+/* Конфиг тестовой сборки: `ldhook.cfg` рядом с .pyd, строки `KEY=VALUE`.
+ * Приоритет: env > файл > дефолт в коде. Нужен для живой проверки рычагов
+ * без переменных окружения (игра запускается из ярлыка). */
+void        ld_cfg_load(void);
+const char *ld_cfg_get(const char *name);   /* значение или NULL */
+
 /* ---------------- site1/2/3 (sites_hd.cpp) ---------------- */
 /* Сигнатуры сайтов — только для установки хуков (ldhook.cpp). */
 #define SITE1_SIG      "\xc6\x41\x58\x01\x59"      /* mov byte[ecx+0x58],1; pop ecx */

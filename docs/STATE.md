@@ -18,7 +18,10 @@
   `install_patch.py ui/ui --install` загрузчик СТИРАЕТ (ставит base-печать). Записан в
   манифесте как `drift_known_md5`: `--quick` и `--full` rc 0 (KNOWN). Артефакты прогонов
   `ldhook.pyd` (артефакт `build/ldhook/ldhook.pyd`, md5 не фиксируется), `ldhook_marker.txt`,
-  `hdlog.txt*` — в allowlist'е `dev_artifacts`. Грабли: `docs/PITFALLS.md`.
+  `hdlog.txt*`, `ldhook.cfg` — в allowlist'е `dev_artifacts`. Грабли: `docs/PITFALLS.md`.
+- `ldhook.cfg` в установке — профиль рычагов тестовой сборки (28.11.2026:
+  `LDHOOK_OCC_SHARED=3`, `LDHOOK_OCC_PEN=3`, `LDHOOK_MELEE_MUL=1.5`); ставится/снимается
+  `tools/ldhook/patch_ui.py --install/--restore` из `tools/ldhook/ldhook.cfg`, env приоритетнее файла.
 - Реестр:
   `HKCU\SOFTWARE\Microsoft\Windows NT\CurrentVersion\App Compat Flags\LETHALDREAMS.EXE` =
   строковый `~ HIGHDPIAWARE` (флаг совместимости, отключает системное масштабирование exe).

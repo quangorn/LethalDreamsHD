@@ -31,7 +31,8 @@
   "hdlog.txt",
   "hdlog.txt.1",
   "ldhook_marker.txt",
-  "ldhook.pyd"
+  "ldhook.pyd",
+  "ldhook.cfg"
  ],
  "dev_artifacts_note": "артефакты живых прогонов ldhook: загрузчик .pyd (артефакт tools/ldhook/build.py, md5 не фиксируется), marker и лог, которые пишет .pyd при загрузке; ставятся/снимаются tools/ldhook/patch_ui.py --install/--restore",
  "meta": {

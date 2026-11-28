@@ -38,6 +38,9 @@ PYD = os.path.join(_ROOT, "build", "ldhook", "ldhook.pyd")
 UI_SRC = os.path.join(_ROOT, "patches", "ui", "ui.py")
 UI_REL = ("data", "scripts", "ui", "ui.pyc")
 PYD_NAME = "ldhook.pyd"
+# Профиль рычагов тестовой сборки (env всё равно приоритетнее файла).
+CFG_SRC = os.path.join(_HERE, "ldhook.cfg")
+CFG_NAME = "ldhook.cfg"
 
 
 def md5(path):
@@ -205,6 +208,9 @@ def install():
     shutil.copyfile(pyc, dst_pyc)
     print("install: %s (md5 %s)" % (dst_pyd, md5(dst_pyd)))
     print("install: %s (md5 %s)" % (dst_pyc, md5(dst_pyc)))
+    if os.path.isfile(CFG_SRC):
+        shutil.copyfile(CFG_SRC, os.path.join(root, CFG_NAME))
+        print("install: %s (профиль рычагов)" % os.path.join(root, CFG_NAME))
     ensure_dpi_flag(root)
     print("")
     print("запуск: LDHOOK_CAP=32 -> игра (0 = хук выключен, чистый A/B)")
@@ -234,6 +240,10 @@ def restore():
     if os.path.isfile(dst_pyd):
         os.remove(dst_pyd)
         print("restore: удалён %s" % dst_pyd)
+    dst_cfg = os.path.join(root, CFG_NAME)
+    if os.path.isfile(dst_cfg):
+        os.remove(dst_cfg)
+        print("restore: удалён %s" % dst_cfg)
     for extra in ("hdlog.txt", "hdlog.txt.1", "ldhook_marker.txt"):
         p = os.path.join(root, extra)
         if os.path.isfile(p):

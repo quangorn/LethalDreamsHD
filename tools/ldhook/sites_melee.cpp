@@ -28,7 +28,7 @@ static volatile LONG g_melee_dbg = 0;
 /* Разбор env при initldhook. 1 = хук нужен. */
 int melee_init(void)
 {
-    const char *s = getenv(MELEE_ENV);
+    const char *s = ld_cfg_get(MELEE_ENV);
     float f;
 
     g_melee_mul = 1.0f;
