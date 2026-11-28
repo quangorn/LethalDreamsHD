@@ -617,10 +617,8 @@ static void *s6_path_search_body(BattleAI *self, PathState *spec)
     const int diag = e0_diag_on();
     LONGLONG tp = -1;
 
-    /* LDHOOK_OCC_SHARED: клетка входа (pos) пишется в реестр общей занятости. */
-    if (occ_shared_on()) {
-        occ_shared_note(self, spec->pos->x, spec->pos->y);
-    }
+    /* LDHOOK_OCC_SHARED: реестр клеток обновляет H1 (battle/trace.cpp) из
+     * game_ctx pos-тройки; здесь только чтение — на клетку радиального скана. */
 
 #define LS(k) (l[(k) >> 2])
 
@@ -678,14 +676,16 @@ static void *s6_path_search_body(BattleAI *self, PathState *spec)
                                                                * ecx возвращает посев @0x45cc15 (lea 0x74(%esi)) */
                         if ((void *)(INT_PTR)LS(0x44) == self->occ_head) {  /* @0x45cc2d: head → NOT занято */
                             /* LDHOOK_OCC_SHARED (эксперимент): реестр клеток юнитов
-                             * (battle/occ.cpp) на клетку другого юнита. Режим 1 — клетка
+                             * (battle/occ.cpp) на клетку других юнитов. Режим 1 — клетка
                              * не исследуется (путь огибает толпу); режим 2 — исследуется
-                             * со штрафом occ_shared_pen() к метрике клетки. Дефолт (0):
+                             * со штрафом occ_shared_pen(); режим 3 — со штрафом,
+                             * пропорциональным числу чужих юнитов (клетка допускает
+                             * несколько юнитов, свободная дешевле). Дефолт (0):
                              * ни вызова, ни пропуска, ни штрафа, ветвь дословно прежняя. */
                             const int occ_mode = occ_shared_on();
                             const int occ_foreign =
-                                (occ_mode != 0 && occ_shared_other(self, edi, ebp));
-                            if (occ_mode == 1 && occ_foreign) {
+                                (occ_mode != 0 && occ_shared_foreign(self, edi, ebp));
+                            if (occ_mode == 1 && occ_foreign > 0) {
                                 ebx = LS(0x3c);   /* @0x45ccce перечитывание pos->x, без обхода */
                             } else {
                             GridLevel *grid;
@@ -731,11 +731,15 @@ static void *s6_path_search_body(BattleAI *self, PathState *spec)
                             /* @0x45c3a0 clobbers ecx; остаточный ecx не наблюдаем (последнее значение ecx внутри
                              * 0x45c3e0..0x45c417 зависит от обхода) — консервативно сохраняем ecx=grid. Все
                              * продолжения проходят перечитывание @0x45cd04, где native сеет ecx слотом L[0x20]. */
-                            if (occ_mode == 2 && occ_foreign) {
-                                /* LDHOOK_OCC_SHARED=2: метрика клетки другого юнита
-                                 * дороже на occ_shared_pen() — хвост 0x45ccd2 сравнивает
-                                 * штрафную LS(0x14), путь выбирает свободную клетку. */
-                                s6_bits_set(&LS(0x14), s6_bits_get(LS(0x14)) + occ_shared_pen());
+                            if (occ_mode >= 2 && occ_foreign > 0) {
+                                /* 2: фикс. штраф; 3: штраф × число чужих юнитов.
+                                 * Хвост 0x45ccd2 сравнивает штрафную LS(0x14), путь
+                                 * выбирает свободную клетку, но занятая остаётся
+                                 * проходимой — совместное стояние разрешено. */
+                                const float occ_pen =
+                                    occ_shared_pen() * (occ_mode == 3
+                                        ? (float)occ_foreign : 1.0f);
+                                s6_bits_set(&LS(0x14), s6_bits_get(LS(0x14)) + occ_pen);
                             }
                             ebx = LS(0x3c);                           /* @0x45ccce перечитывание pos->x */
                             }

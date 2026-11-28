@@ -916,7 +916,7 @@ static int install_trace_sites(void)   /* 1 = H1 пропатчен (нужно 
     unsigned char *h6free;
 
     if (!battle_trace_enabled() && !battle_capture_enabled() &&
-        !b0_env_on()) {
+        !b0_env_on() && !occ_shared_active()) {
         ld_info("install_trace_sites: %s/%s off -> hooks NOT installed",
                 BATTLE_TRACE_ENV, BATTLE_CAPTURE_ENV);
         return 0;

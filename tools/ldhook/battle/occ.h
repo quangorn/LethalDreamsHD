@@ -33,15 +33,21 @@
 #define MOB_OCC_SHARED_ENV "LDHOOK_OCC_SHARED"
 #define MOB_OCC_PEN_ENV    "LDHOOK_OCC_PEN"
 
-/* Эксперимент общей занятости (env `LDHOOK_OCC_SHARED=1|2`, вместе с
- * `LDHOOK_MOB_OCC=1`): фиксированный реестр клеток юнитов; радиальный скан cb40
- * (`battle/path.cpp`) на клетку, занятую ДРУГИМ юнитом: режим 1 — пропускает
- * её, режим 2 — исследует с штрафом `LDHOOK_OCC_PEN` к метрике клетки.
- * Дефолт выкл: ни записей, ни пропусков, ни штрафов. Реестр — 128 слотов
- * {self, x, y}, без аллокаций; self = BattleAI (unit+0x138). */
-int  occ_shared_on(void);        /* 0 выкл, 1 пропуск, 2 штраф */
+/* Эксперимент общей занятости (env `LDHOOK_OCC_SHARED=1|2|3`): реестр клеток
+ * юнитов обновляется на H1 из game_ctx-тройки (та же клетка, что OCC), а
+ * радиальный скан cb40 (`battle/path.cpp`) на клетку, занятую ДРУГИМ юнитом:
+ *   1 — клетка не исследуется (путь огибает толпу);
+ *   2 — исследуется с фиксированным штрафом `LDHOOK_OCC_PEN` к метрике;
+ *   3 — исследуется со штрафом `pen × число чужих юнитов` в клетке: клетка
+ *       допускает несколько юнитов, но свободная дешевле (учёт совместного
+ *       стояния в pathfinding).
+ * Дефолт выкл: ни записей, ни пропусков, ни штрафов. Реестр — 128 юнитов и
+ * хэш клеток (без аллокаций); self = BattleAI (unit+0x138), lookup — O(1). */
+int  occ_shared_on(void);        /* 0 выкл, 1 пропуск, 2 штраф, 3 штраф×count */
+int  occ_shared_active(void);    /* 1 = эксперимент включён (H1 нужен) */
 float occ_shared_pen(void);      /* величина штрафа (env LDHOOK_OCC_PEN) */
-void occ_shared_note(void *self, int x, int y);   /* клетка юнита при входе cb40 */
+void occ_shared_note(void *self, int x, int y, long tick); /* текущая клетка (H1) */
+int  occ_shared_foreign(void *self, int x, int y); /* чужих юнитов в клетке (0..N) */
 int  occ_shared_other(void *self, int x, int y);   /* клетка занята другим self */
 
 /* Разбор env при init; иначе наблюдатель полностью инертен. */

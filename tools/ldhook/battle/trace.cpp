@@ -283,7 +283,9 @@ void __cdecl battle_trace_tick_begin(void *unit)
 {
     LD_CRASH_SCOPE(7);           /* LDHOOK_CRASHLOG: stage 7 (H1), no-op off */
     int cap_on = battle_capture_enabled();
-    int occ_on = mob_occ_enabled();
+    /* OCC-строка — при LDHOOK_MOB_OCC; реестр совместной занятости
+     * (LDHOOK_OCC_SHARED) обновляется из H1 и без OCC-строки. */
+    int occ_on = occ_shared_active();
 
     /* Capture и OCC работают и при trace=0: H1 даёт им tick и ordinal юнита. */
     if (!g_enabled && !cap_on && !occ_on) {
@@ -294,7 +296,7 @@ void __cdecl battle_trace_tick_begin(void *unit)
     InterlockedIncrement(&g_tick_no);
     /* OCC (LDHOOK_MOB_OCC): строка выборки на тик юнита — до сброса полей тика,
      * поэтому code — код, записанный H3 предыдущего тика цикла. */
-    if (occ_on && g_tick_unit_id > 0) {
+    if (occ_on) {
         mob_occ_unit_tick(g_tick_unit, g_tick_unit_id, (long)g_tick_no);
     }
     if (cap_on) {

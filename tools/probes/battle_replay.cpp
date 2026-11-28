@@ -2589,6 +2589,14 @@ void battle_trace_e0a0_enter(void *this_, int filter) { (void)this_; (void)filte
 void battle_trace_e0a0_exit(void *node) { (void)node; }
 void battle_trace_e0a0_latch(void *cand) { (void)cand; }
 void battle_trace_visit(void) {}
+/* Заглушки trace/occ для харнесса: H1-наблюдатели в replay не работают. */
+long battle_trace_tick_count(void) { return 0; }
+int battle_trace_current_code(void) { return -1; }
+void battle_trace_e0a0_done(LONGLONG us, int capped, LONGLONG path_us,
+                            LONGLONG lb_us)
+{
+    (void)us; (void)capped; (void)path_us; (void)lb_us;
+}
 void battle_capture_e0a0_enter(void *, int, void *, void *, void *) {}
 void battle_capture_latch(void *) {}
 void battle_capture_e0a0_exit(void *) {}
