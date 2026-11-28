@@ -616,6 +616,27 @@ static void install_site3(void)
             (unsigned)site, (unsigned)g_site3_setter, (unsigned)g_site3_cont);
 }
 
+/* site4 — рычаг радиуса мили (LDHOOK_MELEE_MUL). Ставится только при
+ * заданном env; функция-сеттер заменяется целиком (тело — 4 инструкции). */
+static void install_site4_melee(void)
+{
+    unsigned char *site;
+
+    if (!melee_init()) {
+        return;
+    }
+    site = find_in_text((const unsigned char *)MELEE_SIG, MELEE_SIG_LEN);
+    if (site == NULL) {
+        ld_info("install_site4_melee: signature NOT found (baseline EXE?)");
+        return;
+    }
+    if (!write_jmp(site, (void *)melee_hook, 5)) {
+        ld_info("install_site4_melee: write_jmp FAILED");
+        return;
+    }
+    ld_info("install_site4_melee: site 0x%08x -> melee_hook (E9 rel32)", (unsigned)site);
+}
+
 /* E9 rel32 от site до трамплина должен влезать в знаковый диапазон
  * (общая проверка для всех сайтов: site5/site6 и trace-наблюдатели). */
 int rel32_fits(void *site, void *dest)
@@ -1242,6 +1263,7 @@ extern "C" __declspec(dllexport) void initldhook(void)
         install_site1();
         install_site2();
         install_site3();
+        install_site4_melee();     /* LDHOOK_MELEE_MUL: радиус мили (SetAttackRanges) */
         /* site6 (полный порт e0a0) и site5 (диагностика) ставятся на ОДНИ И ТЕ ЖЕ
          * адреса (пролог 0x45e0a0 + хвост 0x45e163). Если site6 активен — site5
          * пропускаем, иначе E9 от site5 затрёт сигнатуру и site6 не встанет. */

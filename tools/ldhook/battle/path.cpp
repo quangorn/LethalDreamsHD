@@ -617,8 +617,34 @@ static void *s6_path_search_body(BattleAI *self, PathState *spec)
     const int diag = e0_diag_on();
     LONGLONG tp = -1;
 
-    /* LDHOOK_OCC_SHARED: реестр клеток обновляет H1 (battle/trace.cpp) из
-     * game_ctx pos-тройки; здесь только чтение — на клетку радиального скана. */
+    /* LDHOOK_OCC_SHARED: единственный достоверный источник клетки — spec->pos
+     * (LDPos, который cb40 сам читает как центр и который лежит в том же
+     * пространстве ключей, что (edi, ebp) радиального скана). Поля BattleAI
+     * (+0x28/+0x2c) в бою содержат не LDPos — как ключ негодны (замер). */
+    if (occ_shared_on()) {
+        occ_shared_note(self, spec->pos->x, spec->pos->y, 0);
+    }
+    {
+        static volatile LONG occ_rep = 0;
+        if (occ_shared_on() && ld_rate(&occ_rep, 4096, 65536)) {
+            long q = 0, h = 0, cells = 0;
+            int i, x = 0, y = 0, last = 0;
+            char dump[160];
+            int pos = 0;
+
+            occ_shared_stats(&q, &h, &cells);
+            dump[0] = '\0';
+            for (i = 0; i < 128 && pos < 120; i++) {
+                if (!occ_shared_peek(i, &x, &y, &last, NULL)) {
+                    continue;
+                }
+                pos += _snprintf(dump + pos, sizeof(dump) - pos, " (%d,%d)", x, y);
+            }
+            ld_info("OCCSHARE queries=%ld hits=%ld cells=%ld mode=%d pen=%g "
+                    "qcell=(%d,%d) reg:%s", q, h, cells, occ_shared_on(),
+                    (double)occ_shared_pen(), spec->pos->x, spec->pos->y, dump);
+        }
+    }
 
 #define LS(k) (l[(k) >> 2])
 

@@ -49,6 +49,11 @@ float occ_shared_pen(void);      /* величина штрафа (env LDHOOK_OC
 void occ_shared_note(void *self, int x, int y, long tick); /* текущая клетка (H1) */
 int  occ_shared_foreign(void *self, int x, int y); /* чужих юнитов в клетке (0..N) */
 int  occ_shared_other(void *self, int x, int y);   /* клетка занята другим self */
+/* Сводка попаданий: queries — обращений cb40 к реестру, hits — из них занятых.
+ * Нужна для проверки, что ключ клетки совпадает с пространством cb40. */
+void occ_shared_stats(long *queries, long *hits, long *cells_used);
+/* Дамп слота реестра (idx → x, y, last_tick, self); 0 — слот пуст. */
+int  occ_shared_peek(int idx, int *x, int *y, int *last, void **self);
 
 /* Разбор env при init; иначе наблюдатель полностью инертен. */
 void mob_occ_init(void);

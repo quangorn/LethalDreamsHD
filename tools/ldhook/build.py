@@ -39,6 +39,7 @@ OUTDIR = paths.win_path(os.path.join(_ROOT, "build", "ldhook"))
 SOURCES = [paths.win_path(s) for s in (
     os.path.join(_HERE, "ldhook.cpp"),
     os.path.join(_HERE, "sites_hd.cpp"),
+    os.path.join(_HERE, "sites_melee.cpp"),
     os.path.join(_HERE, "battle", "native.cpp"),
     os.path.join(_HERE, "battle", "grid.cpp"),
     os.path.join(_HERE, "battle", "path.cpp"),

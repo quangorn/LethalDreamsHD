@@ -110,6 +110,14 @@ int write_jmp(void *target, void *dest, int total);
 #define SITE3_SIG       "\xe8\xeb\x1b\xff\xff"      /* call FUN_0046f970 */
 #define SITE3_SIG_LEN   5
 
+/* --- site4 (sites_melee.cpp): рычаг радиуса мили ------------------------- */
+/* FUN_00447 7b0 SetAttackRanges: [ecx+0xfc]=a; [ecx+0x100]=b; ret 8.
+ * Поля — квадраты дистанций (предикат 0x4477d0). */
+#define MELEE_SIG       "\x8b\x44\x24\x04\x8b\x54\x24\x08\x89\x81\xfc\x00\x00\x00"
+#define MELEE_SIG_LEN   14
+int  melee_init(void);          /* разбор LDHOOK_MELEE_MUL; 1 = ставить хук */
+void melee_hook(void);          /* __declspec(naked), определение в sites_melee.cpp */
+
 extern volatile LONG g_site1_calls;
 extern volatile LONG g_site2_calls;
 extern volatile LONG g_site3_calls;

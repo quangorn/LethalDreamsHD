@@ -23,6 +23,9 @@
 #define OCC_CTX_OFF_TRI      0x0c    /* game_ctx+0xc → указатель на тройку */
 #define OCC_AI_OFF_S1        0x70    /* BattleAI → размер map1 */
 #define OCC_AI_OFF_S2        0x7c    /* BattleAI → размер map2 */
+#define OCC_AI_OFF_SELFPOS   0x28    /* BattleAI → LDPos* юнита (pos поиска пути, B7) */
+#define OCC_POS_OFF_X        0x0c    /* LDPos → x (int, клетка сетки) */
+#define OCC_POS_OFF_Y        0x10    /* LDPos → y */
 
 #define OCC_UNITS            128     /* слотов таблицы счётчиков */
 #define OCC_EVERY_DEF        10      /* K по умолчанию: каждый 10-й тик юнита */
@@ -60,6 +63,8 @@ static occ_shared_slot g_shared[OCC_SHARED_MAX];
 static occ_cell_slot   g_cells[OCC_CELL_BUCKETS];
 static int      g_cells_dirty = 0;   /* реестр изменился — перестроить хэш клеток */
 static long     g_shared_tick = 0;   /* последний увиденный тик H1 */
+static volatile LONG g_occ_queries = 0;  /* обращений cb40 к реестру */
+static volatile LONG g_occ_hits = 0;     /* из них клетка занята чужим юнитом */
 
 /* env-флаг: непустое числовое значение != 0 либо ведущий `t`/`T`
  * (atoi("true") == 0). */
@@ -223,7 +228,8 @@ static void occ_cells_rebuild(void)
         if (self == NULL) {
             continue;
         }
-        if (g_shared[i].last < g_shared_tick - OCC_STALE_TICKS) {
+        if (g_shared[i].last != 0 &&
+            g_shared[i].last < g_shared_tick - OCC_STALE_TICKS) {
             g_shared[i].self = NULL;     /* юнит не тикал дольше окна — освободить */
             continue;
         }
@@ -250,6 +256,7 @@ int occ_shared_foreign(void *self, int x, int y)
         occ_cells_rebuild();
     }
     c = occ_cell_find(x, y, 0);
+    InterlockedIncrement(&g_occ_queries);
     if (c == NULL || c->count == 0) {
         return 0;
     }
@@ -260,7 +267,54 @@ int occ_shared_foreign(void *self, int x, int y)
             break;
         }
     }
+    if (n > 0) {
+        InterlockedIncrement(&g_occ_hits);
+    }
     return n;
+}
+
+/* Сводка попаданий реестра: печатается по запросу (throttle — снаружи).
+ * Нужна, чтобы отличать «рычаг не срабатывал» от «срабатывал без эффекта». */
+void occ_shared_stats(long *queries, long *hits, long *cells_used)
+{
+    int i;
+    long used = 0;
+
+    if (queries != NULL) {
+        *queries = (long)g_occ_queries;
+    }
+    if (hits != NULL) {
+        *hits = (long)g_occ_hits;
+    }
+    for (i = 0; i < OCC_CELL_BUCKETS; i++) {
+        if (g_cells[i].used) {
+            used++;
+        }
+    }
+    if (cells_used != NULL) {
+        *cells_used = used;
+    }
+}
+
+/* Дамп первых слотов реестра (для сверки пространства ключей с cb40). */
+int occ_shared_peek(int idx, int *x, int *y, int *count, void **self)
+{
+    if (idx < 0 || idx >= OCC_SHARED_MAX || g_shared[idx].self == NULL) {
+        return 0;
+    }
+    if (x != NULL) {
+        *x = g_shared[idx].x;
+    }
+    if (y != NULL) {
+        *y = g_shared[idx].y;
+    }
+    if (count != NULL) {
+        *count = (int)g_shared[idx].last;
+    }
+    if (self != NULL) {
+        *self = g_shared[idx].self;
+    }
+    return 1;
 }
 
 int occ_shared_other(void *self, int x, int y)
@@ -298,31 +352,8 @@ void mob_occ_unit_tick(void *unit, int unit_id, long tick)
     unsigned int t0 = 0xFFFFFFFFu, t1 = 0xFFFFFFFFu, t2 = 0xFFFFFFFFu;
     long s1 = -1, s2 = -1;
 
-    if (unit == NULL || (!g_on && !g_shared_on)) {
-        return;
-    }
-    /* Реестр общей занятости — каждый тик юнита, до выборки OCC-строки.
-     * Клетка — та же game_ctx pos-тройка, что печатает OCC (x, y=0, z). */
-    if (g_shared_on) {
-        __try {
-            const unsigned char *u = (const unsigned char *)unit;
-            void *gctx = *(void * const *)(u + OCC_UNIT_OFF_AI);
-
-            if (gctx != NULL) {
-                const void *tri = *(void * const *)(
-                    (const unsigned char *)gctx + OCC_CTX_OFF_TRI);
-
-                if (tri != NULL) {
-                    occ_shared_note(gctx, ((const int *)tri)[0],
-                                    ((const int *)tri)[2], tick);
-                }
-            }
-        } __except (EXCEPTION_EXECUTE_HANDLER) {
-            /* сбой чтения клетки — юнит в этом тике не учитывается */
-        }
-    }
-    if (!g_on || unit_id <= 0) {
-        return;                  /* включён только реестр, без OCC-строки */
+    if (unit == NULL || !g_on || unit_id <= 0) {
+        return;                  /* OCC-строка выключена или ordinal неизвестен */
     }
     sl = occ_slot_get(unit);
     if (sl == NULL) {
