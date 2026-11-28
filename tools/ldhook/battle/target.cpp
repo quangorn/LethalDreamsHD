@@ -461,6 +461,28 @@ volatile LONG g_site6_iter_sum = 0;
 volatile LONG g_site6_code1 = 0;
 volatile LONG g_site6_code3 = 0;
 volatile LONG g_site6_code4 = 0;
+
+/* LDHOOK_E0_NEAR=1 — короткий путь filter==1: узел якоря уже в map1
+ * (ключ map1 = указатель pos-блока) → возврат без обхода карты.
+ * Счётчики: hits — коротких возвратов, miss — якоря в map1 не было. */
+#define E0_NEAR_ENV "LDHOOK_E0_NEAR"
+volatile LONG g_e0_near_hits = 0;
+volatile LONG g_e0_near_miss = 0;
+
+int e0_near_on(void)
+{
+    static int on = -1;
+
+    if (on < 0) {
+        const char *e = ld_cfg_get(E0_NEAR_ENV);
+        on = (e != NULL && e[0] != 0 && atoi(e) != 0) ? 1 : 0;
+        if (on) {
+            ld_info("E0NEAR on (%s): filter==1 узел якоря ищется lower_bound'ом",
+                    E0_NEAR_ENV);
+        }
+    }
+    return on;
+}
 volatile LONG g_site6_rot = 0;
 volatile LONGLONG g_s6_us_sum = 0;      /* Фаза 4 A/B: сумма/максимум микросекунд */
 volatile LONGLONG g_s6_us_max = 0;
@@ -558,12 +580,13 @@ static void e0cap_emit(const char *why)
 {
     ld_info("E0CAP %s maxiter=%ld maxus=%ld calls=%ld capped_it=%ld capped_us=%ld "
             "capped_iters=%ld max_capped_iters=%ld max_capped_us=%I64d us_checks=%ld "
-            "code1=%ld code3=%ld code4=%ld tick=%ld",
+            "code1=%ld code3=%ld code4=%ld near=%ld near_miss=%ld tick=%ld",
             why, s6_maxiter_get(), s6_maxus_get(), (long)g_site6_calls,
             (long)g_e0cap_hits, (long)g_e0cap_us_hits,
             (long)g_e0cap_iters, (long)g_e0cap_max_iter,
             (LONGLONG)g_e0cap_us_max, (long)g_e0cap_us_checks,
             (long)g_site6_code1, (long)g_site6_code3, (long)g_site6_code4,
+            (long)g_e0_near_hits, (long)g_e0_near_miss,
             battle_trace_tick_count());
 }
 
@@ -2701,6 +2724,32 @@ void *__cdecl s6_target_search(void *this_, void *arg0, void *arg1,
     }
 
     t0 = ld_now_us();                      /* Фаза 4 A/B: время вызова */
+
+    /* LDHOOK_E0_NEAR=1: короткий путь для filter==1. Условие выхода цикла —
+     * `cur->pos == cmp_val` (якорь, код 1), а map1 ключуется УКАЗАТЕЛЕМ
+     * pos-блока, поэтому нужный узел находится одним lower_bound. Когда он уже
+     * зарегистрирован (юнит дошёл/стоит у цели), полный обход карты не нужен.
+     * Возврат идентичен циклу: тот же PathState и код 1; разметки filter=3
+     * не делаем — узел остаётся кандидатом, повторный вызов снова дёшев. */
+    if (e0_near_on() && filter == 1 && cmp_val != 0) {
+        BattleAI *self = (BattleAI *)this_;
+        int key = (int)(INT_PTR)cmp_val;
+        int found = 0;
+        TreeNode *res = native::lower_bound_slots(&self->map1, &found, &key);
+
+        if (res != NULL && (int)(INT_PTR)found != (int)(INT_PTR)self->cand_head) {
+            void *val = ((TreeNode *)(INT_PTR)found)->value;
+
+            if (val != NULL && (int)(INT_PTR)((LDObject *)val)->pos == key) {
+                if (out_code != NULL) {
+                    *out_code = 1;
+                }
+                InterlockedIncrement(&g_e0_near_hits);
+                return val;
+            }
+        }
+        InterlockedIncrement(&g_e0_near_miss);
+    }
 
     /* Faithful-цикл оригинала (while(cur), без ограничения итераций): на каждом
      * кандидате — ai_update, permanent-разметка cur->filter=3 (c4b0 mask 4),
