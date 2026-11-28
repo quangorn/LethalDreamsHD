@@ -197,7 +197,7 @@ static int   g_unit_n = 0;
 
 void battle_trace_init(void)
 {
-    const char *s = getenv(BATTLE_TRACE_ENV);
+    const char *s = ld_cfg_get(BATTLE_TRACE_ENV);
     int v = (s != NULL && *s != '\0') ? atoi(s) : 0;
 
     g_mode = (v >= 2) ? 2 : ((v >= 1) ? 1 : 0);
@@ -220,7 +220,7 @@ int battle_trace_enabled(void)
 /* uint32 из env: decimal (по умолчанию) или 0x-hex. */
 int battle_seed_get(unsigned long *out)
 {
-    const char *s = getenv(BATTLE_SEED_ENV);
+    const char *s = ld_cfg_get(BATTLE_SEED_ENV);
     char *end = NULL;
     unsigned long v;
 

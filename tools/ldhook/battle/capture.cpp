@@ -275,8 +275,8 @@ static void *g_fn_timeout = NULL;
 
 void battle_capture_init(void)
 {
-    const char *path = getenv(BATTLE_CAPTURE_ENV);
-    const char *mx = getenv(BATTLE_CAPTURE_MAX_ENV);
+    const char *path = ld_cfg_get(BATTLE_CAPTURE_ENV);
+    const char *mx = ld_cfg_get(BATTLE_CAPTURE_MAX_ENV);
     char *end = NULL;
     long v;
 
@@ -354,11 +354,11 @@ void battle_capture_init(void)
     }
     g_enabled = 1;
     {
-        const char *sn = getenv(BATTLE_CAPTURE_SNAP_ENV);
+        const char *sn = ld_cfg_get(BATTLE_CAPTURE_SNAP_ENV);
         if (sn != NULL && *sn != '\0' && atoi(sn) != 0) {
             g_snap = 1;
         }
-        sn = getenv(BATTLE_CAPTURE_E0_ENV);
+        sn = ld_cfg_get(BATTLE_CAPTURE_E0_ENV);
         if (sn != NULL && *sn != '\0' && atoi(sn) == 0) {
             g_e0 = 0;   /* слой e0a0 не пишется (cap/res/grid/eee0_*) */
         }
