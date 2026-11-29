@@ -45,7 +45,20 @@
          self.HPw = 130
          self.HPh = 157
          self.ManaPosX = (XLeft + 26)
-@@ -1549,15 +1566,32 @@
+@@ -1100,6 +1117,12 @@
+         self.IconsCash = {}
+         self.Attacker = 1
+         self.SelectMove = 0
++        # Бег по умолчанию при входе в бой: индикатор btn_move = cmd_run.bmp
++        # (state 2) и вооружённый беговой приказ. CmdMoveWrap() при state 2
++        # армит DirectObjectRun; первое нажатие M даёт ходьбу (RollState 2->1),
++        # второе — снова бег. Порядок отдаётся ПММ по земле, как обычно.
++        self.SelectionBoard['btn_move'].SetState(2)
++        self.CmdMoveWrap()
+         self.CmdDefAttWrap()
+         self._SelectSpell = self.SelectSpell
+         self._SpellRDown = self.SpellRDown
+@@ -1549,15 +1572,32 @@
              rect = obj.GetControlRect()
              ui.OffsetRect(rect, self.CurrentStep, 0)
              sr = ui.GetScreenRect()
@@ -83,7 +96,7 @@
  
  
  
-@@ -1757,11 +1791,16 @@
+@@ -1757,11 +1797,16 @@
          gamemodule.GameManager_GetScene().GetBDomainObject().Camera.B_CenterOnUnit(self.Player.MentalityObject)
  
  
@@ -102,7 +115,7 @@
  
      def UpdateSpellsHK(self, bSave):
          PrefObj = gamemodule.PPref_CreateNew()
-@@ -2230,8 +2269,28 @@
+@@ -2230,8 +2275,28 @@
  
  
  def ModifyCallBackSel(type, param, vars):

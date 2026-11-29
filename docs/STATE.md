@@ -64,13 +64,15 @@
   Прогон: `python3 tools/pyc/decompyle_base.py --jobs N --write`.
 - `[P]` Патчи перенесены на новую базу `tools/pyc/port_patch.py` (гейт по байткоду),
   записи манифеста пересобраны `tools/release/update_entry.py`; установленные
-  md5: `battlemenu 9cd8e1fb19ce`, `ui 67655741b4e2`, `cursor 4e9d3f5231bb`,
+  md5: `battlemenu edda1b39e9d3`, `ui 67655741b4e2`, `cursor 4e9d3f5231bb`,
   `olmenu bae741f0c8c7`, `btutorial 4e91dd307da3`, `olcamera a0d69737ba25`,
   `battlecamera 500180bbf331`, `std_brains 089fea5683c9`, `std_bstates 5def8633c6f3`,
   `battlecharacters 5e6636a44426`, `gamescript 39a6c524bf23`, `bgsv 2501dcd49f16`. Все state `MATCH`.
 - `[P]` Слоты экранов сохранения/загрузки — по дате сохранения, старое→новое: `SlotSortKey`/`SortSlots`
   в `patches/bgsv.py`, вызов в `ExecSL`; пустой слот на экране сохранения остаётся сверху.
   Установленный `bgsv.pyc` md5 `2501dcd49f16…` (pristine `e95bb7384aa5…`); патч — `docs/PATCHES.md`.
+- `[P]` Бег по умолчанию при входе в бой (29.11.2026): `SetState(2)` + `CmdMoveWrap()` в `CBattlemenu.__init__`
+  (`release/patches/ui_battlemenu.patch`, установленный md5 `edda1b39e9d3…`); переключатель M не тронут.
 - `[P]` Шторм Хаоса (29.11.2026): длительность 1 тур — `EventChaosStorm CastTable [[1, [['enchant', 1, 1]]]]`
   (`patches/spells/spells_tables.py`, md5 `2e66f6a29759…`); ритм событий (`formulas.GetEventTurns`) не тронут.
 

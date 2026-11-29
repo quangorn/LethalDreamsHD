@@ -153,6 +153,19 @@
 Реализация (`HD_EdgeFix` + hover, `HD_GTH_F`) — `docs/PATCHES.md`.
 
 
+## Боевой HUD: переключатель бег/ходьба (29.11.2026)
+
+- `[P]` Кнопка `btn_move` двухсостоянийная (`gui_templates.py::selection_template`: state 1 = `cmd_move.bmp`,
+  state 2 = `cmd_run.bmp`); `SetState` переключает видимую иконку и тултип (`ui/bgui.py::SetState/UpdateState`).
+  Обработчик кнопки и клавиши один: `CmdMoveWrap()`, горячая клавиша `PlayerConfig.bcam['move_wrap']` (VK_M).
+  Флаг `SelectMove` = «кнопка выбрана», состояние кнопки = индикатор.
+- `[P]` При state 1 `CmdMoveWrap` армит `spells.OnMoveToPoint()` (`DirectObject` = ходьба), при state 2 —
+  `OnMoveToPointRun()` (`DirectObjectRun` = бег); приказ отдаётся ПММ по земле (`RPickDown/RPickUp`).
+- `[P]` Бег маны не стоит: `battlecharacters.StartRunFunction` только переключает анимационную цепочку
+  (`RUN`↔`MOVE`) таймерами `formulas.GetPlayersRunStrength`/`GetPlayersRestoreSpeed` (=5).
+- `[P]` `CBattlemenu` создаётся при каждом входе в бой (`overland_map.py::CreateBattlemenu`), поэтому состояние
+  индикатора живёт одну battle-сессию: при следующем бое снова defaults.
+
 ## Окно боя: пауза-иконки и учебный диалог (2026-11-15, поздняя ночь)
 
 - `[U]` «в 16:9 иконка активации паузы (две вертикальных линии) висит в воздухе; её надо
