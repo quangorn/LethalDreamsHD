@@ -484,7 +484,7 @@ void *g_b0_epi = NULL;              /* 0x44d074 (native::fn) */
  * ещё и B0_BODY_COMPLETE. */
 int b0_env_on(void)
 {
-    const char *s = getenv(B0_ENV);
+    const char *s = ld_cfg_get(B0_ENV);
 
     return (s != NULL && *s != '\0' && atoi(s) != 0) ? 1 : 0;
 }

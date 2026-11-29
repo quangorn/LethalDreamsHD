@@ -398,7 +398,7 @@ __declspec(naked) void s5_tail_hook(void)
  * не меняется. */
 static int ld_env_flag(const char *name, int dflt)
 {
-    const char *env = getenv(name);
+    const char *env = ld_cfg_get(name);
 
     if (env == NULL || *env == '\0') {
         return dflt;
@@ -552,7 +552,7 @@ static long s6_maxiter_get(void)
     static long cap = -1;
 
     if (cap < 0) {
-        const char *e = getenv(E0_MAXITER_ENV);
+        const char *e = ld_cfg_get(E0_MAXITER_ENV);
         long v = (e != NULL && *e != '\0') ? atol(e) : 2000L;  /* принято 9.1b: по умолчанию 2000 */
 
         cap = (v > 0) ? v : 0L;
@@ -570,7 +570,7 @@ static long s6_maxus_get(void)
     static long cap = -1;
 
     if (cap < 0) {
-        const char *e = getenv(E0_MAXUS_ENV);
+        const char *e = ld_cfg_get(E0_MAXUS_ENV);
         /* принято 9.1d: по умолчанию 3000 µs; env 0 отключает */
         long v = (e != NULL && *e != '\0') ? atol(e) : 3000L;
 
@@ -1702,7 +1702,7 @@ static void __cdecl ld_heap_atexit(void)
 
 static void ld_heap_init_once(void)
 {
-    const char *e = getenv(LD_HEAP_ENV);
+    const char *e = ld_cfg_get(LD_HEAP_ENV);
     const char *b;
     int budget;
 
@@ -1716,7 +1716,7 @@ static void ld_heap_init_once(void)
     } else {
         g_lh.mode = (atoi(e) != 0) ? LD_HEAP_ON : LD_HEAP_OFF;
     }
-    b = getenv(LD_HEAP_BUDGET_ENV);
+    b = ld_cfg_get(LD_HEAP_BUDGET_ENV);
     budget = (b != NULL) ? atoi(b) : 0;
     g_lh.budget = (budget > 0) ? (long)budget : 20000L;
     if (g_lh.mode != LD_HEAP_OFF) {
