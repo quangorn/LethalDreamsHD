@@ -267,6 +267,27 @@
     "target": "data/scripts/bdomain.pyc"
    },
    {
+    "base": "decompiled_fixed/bgsv.py",
+    "crc32": "4747622f",
+    "fix_command": "python3 tools/apply_patch.py bgsv && python3 tools/pyc/install_patch.py bgsv",
+    "id": "bgsv",
+    "installed_recorded_md5": "e95bb7384aa5c9302dccab6242ef3046",
+    "kind": "pyc",
+    "md5": "2501dcd49f16f481bf2c4c0e694dfee7",
+    "module": "bgsv",
+    "note": "save/load slot list sorted oldest -> newest by the native EnumSlots date string (directory write time)",
+    "patch_file": "release/patches/bgsv.patch",
+    "py_md5": "016bd744371c5d50a376a45c7a5d1932",
+    "py_size": 44852,
+    "pyc_magic": "2ded0d0a",
+    "pyc_source_mtime": 1047745798,
+    "repo_py": "patches/bgsv.py",
+    "repo_pyc": "patches/bgsv.pyc",
+    "size": 39861,
+    "state": "MATCH",
+    "target": "data/scripts/bgsv.pyc"
+   },
+   {
     "base": "decompiled_fixed/mentality/std_brains.py",
     "crc32": "6d3851eb",
     "fix_command": "python3 tools/apply_patch.py mentality/std_brains && python3 tools/pyc/install_patch.py mentality/std_brains",

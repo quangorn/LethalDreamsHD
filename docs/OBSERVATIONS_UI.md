@@ -270,3 +270,10 @@
   `defAngle = -2.35619`, handler `SwordChange` (`decompiled_fixed/ui/mainmenu.py:200,165`).
 - `[P]` Постоянно (по времени) вращаются `mm_eyeglow01/02` (`RotateEye`, Speed −0.05/+0.08);
   `mm_curlite` следует за курсором без поворота (`CursorMouseMove`); `mm_eye.tga` статична (prior 2000).
+
+## Экран сохранения/загрузки: порядок слотов (29.11.2026)
+
+- `[P]` `Archive.EnumSlots()` (EXE, VA `0x4019f0`) отдаёт пары `[имя, "ДД.ММ.ГГГГ ЧЧ:ММ:СС"]`:
+  дата — из `GetFileAttributesExA` → `FileTimeToLocalFileTime` → `FileTimeToSystemTime` каталога слота,
+  формат `'%.2d.%.2d.%.2d %.2d:%.2d:%.2d'`; порядок списка — обход `FindFirstFileA`, то есть алфавитный
+  (`SLOT1, SLOT10, SLOT11, …, SLOT2`), а не по времени. Сортировка — `docs/PATCHES.md`.

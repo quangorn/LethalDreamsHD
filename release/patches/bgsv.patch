@@ -1,0 +1,36 @@
+--- a/bgsv.py
++++ b/bgsv.py
+@@ -24,6 +24,25 @@
+     if (arch != None):
+         arch.DeleteInnerData()
+         arch = None
++    return 
++
++
++
++def SlotSortKey(slot):
++    # EnumSlots entry = [slot name, 'DD.MM.YYYY HH:MM:SS'] built natively from the
++    # directory write time; sort key is (year, month, day, hour, minute, second).
++    try:
++        date, time = slot[1].split(' ')
++        day, month, year = date.split('.')
++        hour, minute, second = time.split(':')
++        return (int(year), int(month), int(day), int(hour), int(minute), int(second))
++    except:
++        return (0, 0, 0, 0, 0, 0)
++
++
++
++def SortSlots():
++    Slots.sort(lambda a, b: cmp(SlotSortKey(a), SlotSortKey(b)))
+     return 
+ 
+ 
+@@ -37,6 +56,7 @@
+     if success:
+         sl = arch.EnumSlots()
+         Slots = sl[1]
++        SortSlots()
+         if (bOpen == 0):
+             Slots.insert(0, [sl[0], ''])
+         success = arch.IsSuccess()

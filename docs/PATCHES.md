@@ -72,11 +72,12 @@ rewrite даёт header build-time (`2026-11-17 10:42`) и md5, не равны�
 | ui/btutorial | ui_btutorial.patch (864 B) | 1794778203 |
 | ui/olcamera | ui_olcamera.patch (1943 B) | 1794778203 |
 | battlecamera | battlecamera.patch (12473 B) | 1794778203 |
+| bgsv | bgsv.patch (933 B) | 1047745798 |
 | mentality/std_brains | mentality_std_brains.patch (5655 B) | 1047745868 |
 | mentality/std_bstates | mentality_std_bstates.patch (11577 B) | 1052809502 |
 | mentality/battlecharacters | mentality_battlecharacters.patch (996 B) | 1052156450 |
 
-- 12 патчей; новые модули без патча:
+- 13 патчей; новые модули без патча:
   `data/scripts/hd_res.pyc`, `data/scripts/hd_scale.pyc`, `data/scripts/hd_tex.pyc`.
   `data/scripts/types.pyc` — родной клон stdlib игры (PRISTINE), к нашим модулям не относится.
 - base-печать == установленный md5 для всех модулей, кроме загрузчика `ui/ui.pyc`
@@ -248,3 +249,12 @@ python3 tools/apply_patch.py <м> && python3 tools/pyc/install_patch.py <м>
   (== base-печати, mtime `1052156450`), `.py` md5 `81984b4ee9e6…`; pristine-копия `fb1c48e47dde…` =
   `installed_recorded_md5`; новый кодовый модуль манифеста, каноническая команда —
   `python3 tools/apply_patch.py mentality/battlecharacters && python3 tools/pyc/install_patch.py mentality/battlecharacters`.
+
+## Сортировка слотов на экранах сохранения/загрузки (29.11.2026)
+
+- `[P]` Слоты — по дате сохранения, от старого к новому: `SlotSortKey` (ключ год,месяц,день,час,мин,сек
+  из строки даты нативного `EnumSlots`) + `SortSlots` (cmp-сортировка), вызов в `ExecSL` до вставки
+  пустого слота; пустой слот на экране сохранения остаётся сверху. Патч `release/patches/bgsv.patch` (2 ханка).
+- `[P]` Эталон установленной сборки: `data/scripts/bgsv.pyc` md5 `2501dcd49f16…` (== base-печати,
+  mtime `1047745798`, 39861 B), `.py` md5 `016bd744371c…`; pristine `e95bb7384aa5…` = `installed_recorded_md5`;
+  каноническая сборка — `python3 tools/apply_patch.py bgsv && python3 tools/pyc/install_patch.py bgsv`.

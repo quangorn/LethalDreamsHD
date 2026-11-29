@@ -1,8 +1,8 @@
 {
  "meta":{
   "note":"recorded clean state of the install: path (relative to install_dir, lower case) + size + crc32; the checker --untouched matches install files against it after PRISTINE. Regenerate after any accepted install change.",
-  "file_count":5084,
-  "generated":"2026-11-28"
+  "file_count":5092,
+  "generated":"2026-11-29"
  },
  "entries":[
   {
@@ -3934,6 +3934,46 @@
    "path":"data/materials/raisedead_sparkle.pyc",
    "size":567,
    "crc":"e911dce3"
+  },
+  {
+   "path":"data/materials/rand_9009_mtl_0_alpha.py",
+   "size":355,
+   "crc":"bf9f7f4d"
+  },
+  {
+   "path":"data/materials/rand_9009_mtl_0_alpha.pyc",
+   "size":622,
+   "crc":"7ca46331"
+  },
+  {
+   "path":"data/materials/rand_9009_mtl_0_opaque.py",
+   "size":310,
+   "crc":"ba5a57b0"
+  },
+  {
+   "path":"data/materials/rand_9009_mtl_0_opaque.pyc",
+   "size":552,
+   "crc":"ec473c65"
+  },
+  {
+   "path":"data/materials/rand_9009_mtl_1_alpha.py",
+   "size":307,
+   "crc":"85431c1a"
+  },
+  {
+   "path":"data/materials/rand_9009_mtl_1_alpha.pyc",
+   "size":770,
+   "crc":"a7de37ae"
+  },
+  {
+   "path":"data/materials/rand_9009_mtl_1_opaque.py",
+   "size":307,
+   "crc":"85431c1a"
+  },
+  {
+   "path":"data/materials/rand_9009_mtl_1_opaque.pyc",
+   "size":772,
+   "crc":"657a66b6"
   },
   {
    "path":"data/materials/red_ltng_hose01.pyc",
@@ -9467,13 +9507,13 @@
   },
   {
    "path":"data/scripts/bdomain.pyc",
-   "size":27449,
-   "crc":"5e282f17"
+   "size":28840,
+   "crc":"2ced231d"
   },
   {
    "path":"data/scripts/bgsv.pyc",
-   "size":38370,
-   "crc":"87d19283"
+   "size":39861,
+   "crc":"4747622f"
   },
   {
    "path":"data/scripts/cfg/cfg_default.pyc",
@@ -21792,8 +21832,8 @@
   },
   {
    "path":"hd.cfg",
-   "size":18,
-   "crc":"c2d1df05"
+   "size":16,
+   "crc":"f3f4cb27"
   },
   {
    "path":"iexplore.ico",

@@ -50,7 +50,7 @@
    `45e93d46…` + cave-блоки; при `--install` пишет baseline в игру
    (`backup/LETHALDREAMS.EXE.pre4`), `restore` возвращает его.
 
-## Кодовый ярус (16 pyc)
+## Кодовый ярус (17 pyc)
 
 Манифест `release/manifest.json`. Для каждого модуля: md5 base-печати
 (header=build-time, source mtime — указанный), md5 установленной копии,
@@ -66,7 +66,10 @@
   md5: `battlemenu 9cd8e1fb19ce`, `ui 67655741b4e2`, `cursor 4e9d3f5231bb`,
   `olmenu bae741f0c8c7`, `btutorial 4e91dd307da3`, `olcamera a0d69737ba25`,
   `battlecamera 500180bbf331`, `std_brains 089fea5683c9`, `std_bstates 5def8633c6f3`,
-  `battlecharacters 5e6636a44426`, `gamescript 39a6c524bf23`. Все state `MATCH`.
+  `battlecharacters 5e6636a44426`, `gamescript 39a6c524bf23`, `bgsv 2501dcd49f16`. Все state `MATCH`.
+- `[P]` Слоты экранов сохранения/загрузки — по дате сохранения, старое→новое: `SlotSortKey`/`SortSlots`
+  в `patches/bgsv.py`, вызов в `ExecSL`; пустой слот на экране сохранения остаётся сверху.
+  Установленный `bgsv.pyc` md5 `2501dcd49f16…` (pristine `e95bb7384aa5…`); патч — `docs/PATCHES.md`.
 
 | модуль | pyc_source_mtime |
 |---|---|
@@ -79,6 +82,7 @@
 | ui/olcamera | 1794778203 |
 | battlecamera | 1794778203 |
 | bdomain | 1794778203 |
+| bgsv | 1047745798 |
 | mentality/battlecharacters | 1052156450 |
 
 - Новые модули лежат в `config[game.root]/data/scripts/`: `hd_res.pyc` (2497 B, md5 `fc524b6139c0…`;
