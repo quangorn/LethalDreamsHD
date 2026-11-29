@@ -11542,8 +11542,8 @@
   },
   {
    "path":"data/scripts/ui/battlemenu.pyc",
-   "size":109452,
-   "crc":"c5bc72b4"
+   "size":109437,
+   "crc":"278b505a"
   },
   {
    "path":"data/scripts/ui/bconsole.pyc",
@@ -21873,7 +21873,7 @@
   {
    "path":"lib/__future__.pyc",
    "size":4002,
-   "crc":"65667cdc"
+   "crc":"c704cd53"
   },
   {
    "path":"lib/__init__.py",
@@ -22293,7 +22293,7 @@
   {
    "path":"lib/copy.pyc",
    "size":13397,
-   "crc":"5e60323a"
+   "crc":"c39fd3f9"
   },
   {
    "path":"lib/copy_reg.py",
@@ -23323,7 +23323,7 @@
   {
    "path":"lib/ntpath.pyc",
    "size":13941,
-   "crc":"35b71d4a"
+   "crc":"b327c5a6"
   },
   {
    "path":"lib/nturl2path.py",
@@ -23353,7 +23353,7 @@
   {
    "path":"lib/os.pyc",
    "size":24060,
-   "crc":"f9d12794"
+   "crc":"1e97ca32"
   },
   {
    "path":"lib/outputwindow.py",
@@ -23798,7 +23798,7 @@
   {
    "path":"lib/site.pyc",
    "size":11253,
-   "crc":"bca87afe"
+   "crc":"dca806ac"
   },
   {
    "path":"lib/smtpd.py",
@@ -23878,7 +23878,7 @@
   {
    "path":"lib/stat.pyc",
    "size":3430,
-   "crc":"6769f49c"
+   "crc":"6f538858"
   },
   {
    "path":"lib/statcache.py",
@@ -23903,7 +23903,7 @@
   {
    "path":"lib/string.pyc",
    "size":14323,
-   "crc":"1df00ec1"
+   "crc":"d941fc2a"
   },
   {
    "path":"lib/string_tests.py",
@@ -25173,7 +25173,7 @@
   {
    "path":"lib/types.pyc",
    "size":3291,
-   "crc":"412f2392"
+   "crc":"94cf4988"
   },
   {
    "path":"lib/tzparse.py",
@@ -25368,7 +25368,7 @@
   {
    "path":"lib/whrandom.pyc",
    "size":5649,
-   "crc":"b5e1f85d"
+   "crc":"31d875e2"
   },
   {
    "path":"lib/widgetredirector.py",

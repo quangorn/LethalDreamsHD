@@ -161,6 +161,9 @@
   Флаг `SelectMove` = «кнопка выбрана», состояние кнопки = индикатор.
 - `[P]` При state 1 `CmdMoveWrap` армит `spells.OnMoveToPoint()` (`DirectObject` = ходьба), при state 2 —
   `OnMoveToPointRun()` (`DirectObjectRun` = бег); приказ отдаётся ПММ по земле (`RPickDown/RPickUp`).
+- `[P]` Дефолтный приказ вооружает первый `h_Update`: при `FirstSimpleUpdate == 0` он зовёт `CmdMoveWrap()`
+  (`ui/battlemenu.py::h_Update`); с `SelectMove = 0` ветка читает `GetState()` и армит приказ по состоянию
+  кнопки, состояние не меняя. Повторный `CmdMoveWrap` при `SelectMove = 1` катит состояние (`RollState`).
 - `[P]` Бег маны не стоит: `battlecharacters.StartRunFunction` только переключает анимационную цепочку
   (`RUN`↔`MOVE`) таймерами `formulas.GetPlayersRunStrength`/`GetPlayersRestoreSpeed` (=5).
 - `[P]` `CBattlemenu` создаётся при каждом входе в бой (`overland_map.py::CreateBattlemenu`), поэтому состояние

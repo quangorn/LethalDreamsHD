@@ -167,10 +167,10 @@ python3 tools/apply_patch.py <м> && python3 tools/pyc/install_patch.py <м>
 - грабля — `docs/PITFALLS.md` (декомпилят переставляет элементы литерала `ShowMainmenu`)
 
 ## Бег по умолчанию при входе в бой (29.11.2026)
-- `[P]` `CBattlemenu.__init__`: `SelectionBoard['btn_move'].SetState(2)` + `CmdMoveWrap()` сразу после
-  `SelectMove = 0` (`release/patches/ui_battlemenu.patch`) — индикатор `cmd_run.bmp`, беговой приказ вооружён;
+- `[P]` `CBattlemenu.__init__`: `SelectionBoard['btn_move'].SetState(2)` сразу после `SelectMove = 0`
+  (`release/patches/ui_battlemenu.patch`) — индикатор `cmd_run.bmp`, приказ вооружает первый `h_Update`;
   первое нажатие M даёт ходьбу (`RollState 2→1`). Механизм — `docs/OBSERVATIONS_UI.md` («Боевой HUD: переключатель бег/ходьба»).
-- `[P]` Установка: `python3 tools/apply_patch.py ui/battlemenu --install`; эталон `data/scripts/ui/battlemenu.pyc` md5 `edda1b39e9d3…`.
+- `[P]` Установка: `python3 tools/apply_patch.py ui/battlemenu --install`; эталон `data/scripts/ui/battlemenu.pyc` md5 `b599443134fd…`.
 
 ## Консоль боя (левая полоса) — исправлена (2026-11-15, финал итерации)
 - `[P]` `console` добавлен в левый список `HD_EdgeFix` (`patches/ui/battlemenu.py::ModifyCallBackSel`): rect `[-434,90,450,428]` при сдвиге `-sh` даёт правый край движка `k*(16-170)+dx = 12.3 >= 0` — полоска видима и прижата к левому краю; при 4:3 сдвиг=0 → identity. — подробный разбор: `docs/archive/NARRATIVE_2026-11.md` («Консоль боя (левая полоса) — исправлена (2026-11-15, финал итерации)»)

@@ -10,8 +10,8 @@
   `E0_MAXITER=600`, `E0_HIT=1`; диагностика выключена. Обоснование — `docs/PERF_BATTLE.md`.
 - `[P]` Спавн отряда снова случайный: патч `bdomain` снят (revert f679aec), `bdomain.pyc` = родной
   md5 `c8e6ac7bb406…`; `docs/STATE.md` (кодовый ярус 16 pyc).
-- `[P]` Бег по умолчанию при входе в бой: `SetState(2)` + `CmdMoveWrap()` в `CBattlemenu.__init__`
-  (`release/patches/ui_battlemenu.patch`), установленный md5 `edda1b39e9d3…`.
+- `[P]` Бег по умолчанию при входе в бой: `SetState(2)` в `CBattlemenu.__init__`
+  (`release/patches/ui_battlemenu.patch`), установленный md5 `b599443134fd…`.
 
 ## Сессия 2026-11-28: минимум логов, сверка сайтов, возврат фиксированного спавна
 
