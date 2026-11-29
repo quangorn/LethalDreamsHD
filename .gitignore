@@ -21,7 +21,6 @@ resources/
 patches/gamescript.py
 patches/battlecamera.py
 patches/bgsv.py
-patches/event_manager.py
 patches/spells/*.py
 patches/ui/*.py
 *.log

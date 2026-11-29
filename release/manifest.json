@@ -409,27 +409,6 @@
     "size": 54923,
     "state": "MATCH",
     "target": "data/scripts/spells/spells_tables.pyc"
-   },
-   {
-    "base": "decompiled_fixed/event_manager.py",
-    "crc32": "18839167",
-    "fix_command": "python3 tools/apply_patch.py event_manager && python3 tools/pyc/install_patch.py event_manager",
-    "id": "event_manager",
-    "installed_recorded_md5": "4ac0592f1ca0b618ced0b20204b07974",
-    "kind": "pyc",
-    "md5": "c1f1b373d0782baa05298d8a406a1138",
-    "module": "event_manager",
-    "note": "fixed 8-tour pause after EventChaosStorm; other events keep GetEventTurns",
-    "patch_file": "release/patches/event_manager.patch",
-    "pyc_magic": "2ded0d0a",
-    "pyc_source_mtime": 1047745798,
-    "py_md5": "64d21b4b92ed38b0aa56680d9922d1e3",
-    "py_size": 2537,
-    "repo_py": "patches/event_manager.py",
-    "repo_pyc": "patches/event_manager.pyc",
-    "size": 3695,
-    "state": "MATCH",
-    "target": "data/scripts/event_manager.pyc"
    }
   ]
  },

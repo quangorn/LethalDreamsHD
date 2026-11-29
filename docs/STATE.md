@@ -51,7 +51,7 @@
    `45e93d46…` + cave-блоки; при `--install` пишет baseline в игру
    (`backup/LETHALDREAMS.EXE.pre4`), `restore` возвращает его.
 
-## Кодовый ярус (18 pyc)
+## Кодовый ярус (17 pyc)
 
 Манифест `release/manifest.json`. Для каждого модуля: md5 base-печати
 (header=build-time, source mtime — указанный), md5 установленной копии,
@@ -72,8 +72,7 @@
   в `patches/bgsv.py`, вызов в `ExecSL`; пустой слот на экране сохранения остаётся сверху.
   Установленный `bgsv.pyc` md5 `2501dcd49f16…` (pristine `e95bb7384aa5…`); патч — `docs/PATCHES.md`.
 - `[P]` Шторм Хаоса (29.11.2026): длительность 1 тур — `EventChaosStorm CastTable [[1, [['enchant', 1, 1]]]]`
-  (`patches/spells/spells_tables.py`, md5 `2e66f6a29759…`); пауза после шторма 8 туров — `OnNewTour`
-  (`patches/event_manager.py`, md5 `c1f1b373d078…`); `formulas.GetEventTurns` не тронут.
+  (`patches/spells/spells_tables.py`, md5 `2e66f6a29759…`); ритм событий (`formulas.GetEventTurns`) не тронут.
 
 | модуль | pyc_source_mtime |
 |---|---|
@@ -88,7 +87,6 @@
 | bgsv | 1047745798 |
 | mentality/battlecharacters | 1052156450 |
 | spells/spells_tables | 1047745926 |
-| event_manager | 1047745798 |
 
 - Новые модули лежат в `config[game.root]/data/scripts/`: `hd_res.pyc` (2497 B, md5 `fc524b6139c0…`;
   manifest `state` = `GENERATED`, собирается пайплайном из `hd.cfg`), `hd_scale.pyc`, `hd_tex.pyc`;
