@@ -9507,8 +9507,8 @@
   },
   {
    "path":"data/scripts/bdomain.pyc",
-   "size":28840,
-   "crc":"2ced231d"
+   "size":27449,
+   "crc":"5e282f17"
   },
   {
    "path":"data/scripts/bgsv.pyc",
@@ -9832,8 +9832,8 @@
   },
   {
    "path":"data/scripts/event_manager.pyc",
-   "size":3389,
-   "crc":"15146353"
+   "size":3695,
+   "crc":"18839167"
   },
   {
    "path":"data/scripts/formulas.pyc",
@@ -11347,8 +11347,8 @@
   },
   {
    "path":"data/scripts/spells/spells_tables.pyc",
-   "size":54602,
-   "crc":"74f5beef"
+   "size":54923,
+   "crc":"c4dc9845"
   },
   {
    "path":"data/scripts/spells/spellshield.pyc",

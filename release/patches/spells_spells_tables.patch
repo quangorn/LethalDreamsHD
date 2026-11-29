@@ -1,0 +1,11 @@
+--- a/spells/spells_tables.py
++++ b/spells/spells_tables.py
+@@ -274,7 +274,7 @@
+ spell = spells.RegisteredSpells['Pacify']
+ spell.CastTable = [[13, [['enchant', 6, 7]]], [26, [['enchant', 6, 7]]], [39, [['enchant', 7, 7]]], [52, [['enchant', 7, 8]]], [65, [['enchant', 8, 8]]], [78, [['enchant', 8, 8]]], [91, [['enchant', 9, 9]]], [104, [['enchant', 9, 9]]], [117, [['enchant', 10, 9]]], [130, [['enchant', 10, 10]]], [143, [['enchant', 10, 10]]]]
+ spell = spells.RegisteredSpells['EventChaosStorm']
+-spell.CastTable = [[1, [['enchant', 3, 5]]]]
++spell.CastTable = [[1, [['enchant', 1, 1]]]]
+ spell = spells.RegisteredSpells['EventDischarge']
+ spell.CastTable = [[1, [['instant']]]]
+ spell = spells.RegisteredSpells['EventMagicFire']
