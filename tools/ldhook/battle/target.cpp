@@ -474,6 +474,90 @@ volatile LONG g_site6_code4 = 0;
 volatile LONG g_e0_near_hits = 0;
 volatile LONG g_e0_near_miss = 0;
 volatile LONG g_e0_near_pos = 0;
+
+/* LDHOOK_E0_FLOOD=1 — диагностика обрыва по потолку итераций: есть ли ключ
+ * якоря в map1 и сколько узлов осталось с filter==1/3. Проход дерева только
+ * для первых 6 обрывов и каждого 250-го (иначе удваивает цену залива). */
+#define E0_FLOOD_ENV "LDHOOK_E0_FLOOD"
+volatile LONG g_e0flood_probes = 0;
+volatile LONG g_e0flood_anchor = 0;
+volatile LONGLONG g_e0flood_f1 = 0;
+volatile LONGLONG g_e0flood_nodes = 0;
+
+static int e0_flood_on(void)
+{
+    static int on = -1;
+
+    if (on < 0) {
+        const char *e = ld_cfg_get(E0_FLOOD_ENV);
+        on = (e != NULL && e[0] != 0 && atoi(e) != 0) ? 1 : 0;
+        if (on) {
+            ld_info("E0FLOOD on (%s): проба обрыва по потолку итераций", E0_FLOOD_ENV);
+        }
+    }
+    return on;
+}
+
+static void e0_flood_probe(void *this_, void *cmp_val)
+{
+    BattleAI *self = (BattleAI *)this_;
+    TreeNode *hd;
+    TreeNode *w;
+    int key = (int)(INT_PTR)cmp_val;
+    long n1 = 0, n3 = 0, n = 0;
+    int hit = 0;
+    float ax = 0.0f, az = 0.0f;
+    LONG probes;
+
+    if (!e0_flood_on()) {
+        return;
+    }
+    probes = InterlockedIncrement(&g_e0flood_probes);
+    if (probes > 6 && (probes % 250) != 0) {
+        return;
+    }
+    __try {
+        ax = *(const float *)((const unsigned char *)cmp_val + 0x0c);
+        az = *(const float *)((const unsigned char *)cmp_val + 0x10);
+    } __except (native::av_filter()) {
+        ax = -1.0e9f;
+        az = -1.0e9f;
+    }
+    hd = self->cand_head;
+    w = (hd != NULL) ? hd->left : NULL;
+    while (w != NULL && w != hd && n < 8192) {
+        int k = -1;
+        void *v = NULL;
+
+        __try {
+            k = w->key;
+            v = w->value;
+        } __except (native::av_filter()) {
+            k = -1;
+            v = NULL;
+        }
+        if (k == key) {
+            hit = 1;
+        }
+        if (v != NULL) {
+            int f = ((LDObject *)v)->filter;
+
+            if (f == 1) {
+                n1++;
+            } else if (f == 3) {
+                n3++;
+            }
+        }
+        n++;
+        w = s6_tree_next(w);
+    }
+    InterlockedAdd(&g_e0flood_anchor, hit);
+    InterlockedAdd64(&g_e0flood_f1, (LONGLONG)n1);
+    InterlockedAdd64(&g_e0flood_nodes, (LONGLONG)n);
+    ld_info("E0FLOOD #%ld cmp=%p pos=(%.2f,%.2f) size=%d nodes=%ld f1=%ld f3=%ld anchor_in_map=%d",
+            (long)probes, cmp_val, (double)ax, (double)az, self->reserved_70,
+            n, n1, n3, hit);
+}
 volatile LONGLONG g_e0_near_nodes = 0;
 
 int e0_near_on(void)
@@ -587,7 +671,8 @@ static void e0cap_emit(const char *why)
 {
     ld_info("E0CAP %s maxiter=%ld maxus=%ld calls=%ld capped_it=%ld capped_us=%ld "
             "capped_iters=%ld max_capped_iters=%ld max_capped_us=%I64d us_checks=%ld "
-            "code1=%ld code3=%ld code4=%ld near=%ld near_miss=%ld near_pos=%ld near_nodes=%I64d tick=%ld",
+            "code1=%ld code3=%ld code4=%ld near=%ld near_miss=%ld near_pos=%ld near_nodes=%I64d "
+            "flood=%ld flood_anchor=%ld flood_f1=%I64d flood_nodes=%I64d tick=%ld",
             why, s6_maxiter_get(), s6_maxus_get(), (long)g_site6_calls,
             (long)g_e0cap_hits, (long)g_e0cap_us_hits,
             (long)g_e0cap_iters, (long)g_e0cap_max_iter,
@@ -595,6 +680,8 @@ static void e0cap_emit(const char *why)
             (long)g_site6_code1, (long)g_site6_code3, (long)g_site6_code4,
             (long)g_e0_near_hits, (long)g_e0_near_miss, (long)g_e0_near_pos,
             (LONGLONG)g_e0_near_nodes,
+            (long)g_e0flood_probes, (long)g_e0flood_anchor,
+            (LONGLONG)g_e0flood_f1, (LONGLONG)g_e0flood_nodes,
             battle_trace_tick_count());
 }
 
@@ -2938,6 +3025,7 @@ void *__cdecl s6_target_search(void *this_, void *arg0, void *arg1,
             }
         }
         if (cap_iters > 0 && iters >= cap_iters) {
+            e0_flood_probe(this_, cmp_val);
             InterlockedIncrement(&g_e0cap_hits);
             InterlockedAdd(&g_e0cap_iters, iters);
             if (iters > g_e0cap_max_iter) {
