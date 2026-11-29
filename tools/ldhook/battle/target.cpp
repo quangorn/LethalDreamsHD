@@ -498,6 +498,60 @@ static int e0_flood_on(void)
     return on;
 }
 
+/* LDHOOK_E0_HIT=1 — «цель уже в карте»: после каждого расширения ищем узел
+ * с ключом == якорю (map1 ключуется указателем pos-записи). Если он есть и ещё
+ * кандидат (filter==1), выполняем для него ту же пару, что цикл сделал бы при
+ * его всплытии (ai_update + filter=3), и возвращаем code=1. Семантика та же,
+ * что у выхода `cur->pos == cmp`, но без ожидания 600 всплытий.
+ * Счётчики: hit — ранних возвратов, miss — якоря в карте нет, chk — проверок. */
+#define E0_HIT_ENV "LDHOOK_E0_HIT"
+volatile LONG g_e0_hit_hits = 0;
+volatile LONG g_e0_hit_chk = 0;
+
+static int e0_hit_on(void)
+{
+    static int on = -1;
+
+    if (on < 0) {
+        const char *e = ld_cfg_get(E0_HIT_ENV);
+        on = (e != NULL && e[0] != 0 && atoi(e) != 0) ? 1 : 0;
+        if (on) {
+            ld_info("E0HIT on (%s): узел якоря ищется в map1 на каждом расширении",
+                    E0_HIT_ENV);
+        }
+    }
+    return on;
+}
+
+/* Поиск узла по ключу в map1 (RB-дерево, ключ int в +0x0c). Возврат — узел
+ * или NULL; глубина ограничена, разыменования под AV-guard. */
+static TreeNode *e0_find_key(BattleAI *self, int key)
+{
+    TreeNode *hd = self->cand_head;
+    TreeNode *w;
+    int depth = 0;
+
+    if (hd == NULL) {
+        return NULL;
+    }
+    w = hd->left;
+    while (w != NULL && w != hd && depth < 128) {
+        int k = -1;
+
+        __try {
+            k = w->key;
+        } __except (native::av_filter()) {
+            return NULL;
+        }
+        if (k == key) {
+            return w;
+        }
+        w = (key < k) ? w->left : w->right;
+        depth++;
+    }
+    return NULL;
+}
+
 static void e0_flood_probe(void *this_, void *cmp_val)
 {
     BattleAI *self = (BattleAI *)this_;
@@ -672,6 +726,7 @@ static void e0cap_emit(const char *why)
     ld_info("E0CAP %s maxiter=%ld maxus=%ld calls=%ld capped_it=%ld capped_us=%ld "
             "capped_iters=%ld max_capped_iters=%ld max_capped_us=%I64d us_checks=%ld "
             "code1=%ld code3=%ld code4=%ld near=%ld near_miss=%ld near_pos=%ld near_nodes=%I64d "
+            "hit=%ld hit_chk=%ld "
             "flood=%ld flood_anchor=%ld flood_f1=%I64d flood_nodes=%I64d tick=%ld",
             why, s6_maxiter_get(), s6_maxus_get(), (long)g_site6_calls,
             (long)g_e0cap_hits, (long)g_e0cap_us_hits,
@@ -680,6 +735,7 @@ static void e0cap_emit(const char *why)
             (long)g_site6_code1, (long)g_site6_code3, (long)g_site6_code4,
             (long)g_e0_near_hits, (long)g_e0_near_miss, (long)g_e0_near_pos,
             (LONGLONG)g_e0_near_nodes,
+            (long)g_e0_hit_hits, (long)g_e0_hit_chk,
             (long)g_e0flood_probes, (long)g_e0flood_anchor,
             (LONGLONG)g_e0flood_f1, (LONGLONG)g_e0flood_nodes,
             battle_trace_tick_count());
@@ -2982,6 +3038,31 @@ void *__cdecl s6_target_search(void *this_, void *arg0, void *arg1,
         __try {
             cur->filter = 3;                               /* @0x45e132 */
         } __except (EXCEPTION_EXECUTE_HANDLER) {
+        }
+        if (e0_hit_on() && filter == 1 && cmp_val != 0) {
+            BattleAI *self = (BattleAI *)this_;
+            int key = (int)(INT_PTR)cmp_val;
+            TreeNode *nd;
+
+            InterlockedIncrement(&g_e0_hit_chk);
+            nd = e0_find_key(self, key);
+            if (nd != NULL && nd->value != NULL) {
+                LDObject *obj = (LDObject *)nd->value;
+
+                if (obj != cur && obj->filter == 1 &&
+                        (int)(INT_PTR)obj->pos == key) {
+                    /* Та же пара, что цикл сделал бы при всплытии этого узла. */
+                    s6_ai_update(this_, obj, (int)(INT_PTR)cmp_val);
+                    __try {
+                        obj->filter = 3;
+                    } __except (EXCEPTION_EXECUTE_HANDLER) {
+                    }
+                    InterlockedIncrement(&g_e0_hit_hits);
+                    code = 1;
+                    result = obj;
+                    break;
+                }
+            }
         }
         if (cur->pos == (LDPos *)cmp_val) {                /* @0x45e137 */
             code = 1;                                      /* @0x45e17d: *param_4 = 1 */
